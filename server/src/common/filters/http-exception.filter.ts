@@ -26,6 +26,29 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const response = ctx.getResponse()
     const request = ctx.getRequest<Request>()
 
+    /**
+     * 客户端在请求中途断开（关标签页、取消上传、网络掉线）。
+     *
+     * 这类情况下 Node 会抛 `Error: aborted`（栈里是 abortIncoming / socketOnClose），
+     * 而它**不是服务端故障** —— 但按默认逻辑会被记成 500 + 完整堆栈，
+     * 于是真正的 5xx 被上传中断的噪声淹掉。2026-12-13 发布频道的第一次实测就踩到：
+     * 三次从本机中断的音频上传，日志里留下三条 "POST /api/admin/channel/tracks -> 500"。
+     *
+     * 处理方式：记一条 warn（不带堆栈），按 nginx 的约定回 499（client closed request）。
+     * 响应通常已经没人收了，所以只在没发过头的时候写一下。
+     */
+    const abortedByClient =
+      (exception instanceof Error && exception.message === 'aborted') ||
+      (request as unknown as { aborted?: boolean })?.aborted === true
+    if (abortedByClient) {
+      this.logger.warn(
+        `${request?.method ?? '-'} ${request?.originalUrl ?? '-'} -> 499 客户端提前断开`,
+      )
+      if (!response.headersSent) response.status(499).end()
+      else response.end()
+      return
+    }
+
     let status = HttpStatus.INTERNAL_SERVER_ERROR
     let message = '服务器内部错误'
 
