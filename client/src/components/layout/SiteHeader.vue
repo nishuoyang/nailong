@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useChannelUnread } from '@/stores/channelUnread'
 import { useTheme } from '@/composables/useTheme'
 import { useCommandPalette } from '@/composables/useCommandPalette'
 import AppIcon from '@/components/ui/AppIcon.vue'
@@ -11,11 +12,24 @@ import BrandMark from '@/components/ui/BrandMark.vue'
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+const channelUnread = useChannelUnread()
 const { isDark, toggleTheme } = useTheme()
 const { open: openPalette } = useCommandPalette()
 
 const mobileOpen = ref(false)
 const userOpen = ref(false)
+
+// 小红点：登录后拉一次未读数；进 /channel 时由频道页清零（见 stores/channelUnread）
+onMounted(() => {
+  if (authStore.isLoggedIn) void channelUnread.refresh()
+})
+watch(
+  () => authStore.isLoggedIn,
+  (loggedIn) => {
+    if (loggedIn) void channelUnread.refresh()
+    else channelUnread.clear()
+  },
+)
 
 // 快捷键提示要跟随平台：Windows/Linux 上写 ⌘K 既不对，⌘ 字形在等宽字体里也容易糊成一团。
 const isApple = /Mac|iPhone|iPad|iPod/.test(`${navigator.platform} ${navigator.userAgent}`)
@@ -27,12 +41,15 @@ interface NavItem {
   exact?: boolean
   spark?: boolean
   whale?: boolean
+  /** 频道入口：带未读小红点 */
+  channel?: boolean
 }
 
 const nav: NavItem[] = [
   { to: '/', label: '发现', exact: true },
   { to: '/featured', label: '精选推荐' },
   { to: '/other', label: '其他推荐' },
+  { to: '/channel', label: '动态频道', channel: true },
   { to: '/collections', label: '收藏夹' },
   { to: '/deepsea', label: '大肥鱼', whale: true },
   { to: '/studio', label: '工坊', spark: true },
@@ -109,6 +126,11 @@ function logout() {
                 <AppIcon v-if="item.whale" name="fish" :size="14" />
                 <AppIcon v-else-if="item.spark" name="sparkles" :size="12" />
                 {{ item.label }}
+                <span
+                  v-if="item.channel && channelUnread.count > 0"
+                  class="inline-block h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_0_3px_rgba(217,85,43,.18)]"
+                  :aria-label="`${channelUnread.count} 条未读`"
+                />
               </span>
             </a>
           </RouterLink>
@@ -248,6 +270,10 @@ function logout() {
                 <span class="flex items-baseline gap-3">
                   <span class="font-mono text-[10px] text-muted">0{{ index + 1 }}</span>
                   <span class="font-display text-[30px] leading-none text-ink">{{ item.label }}</span>
+                  <span
+                    v-if="item.channel && channelUnread.count > 0"
+                    class="mb-1 inline-block h-2 w-2 rounded-full bg-accent"
+                  />
                 </span>
                 <span class="grid h-9 w-9 place-items-center rounded-full border border-line text-ink-2 transition group-hover:border-ink group-hover:bg-ink group-hover:text-paper">
                   <AppIcon name="arrow-up-right" :size="15" />

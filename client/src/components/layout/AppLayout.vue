@@ -6,6 +6,7 @@ import SiteFooter from './SiteFooter.vue'
 import MobileDock from './MobileDock.vue'
 import CommandPalette from './CommandPalette.vue'
 import ToastHost from '@/components/ui/ToastHost.vue'
+import ChannelPlayerBar from '@/components/channel/ChannelPlayerBar.vue'
 import { useCommandPalette } from '@/composables/useCommandPalette'
 
 const route = useRoute()
@@ -46,6 +47,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     <SiteFooter v-if="!isAdmin" @feedback="showFeedback = true" />
     <MobileDock v-if="!isAdmin" />
     <CommandPalette />
+    <!-- 频道播放器：挂在 Layout 层，切路由不会卸载 audio，所以「切页不中断」 -->
+    <ChannelPlayerBar />
     <FeedbackDialog v-if="showFeedback" v-model="showFeedback" />
     <ToastHost />
   </div>

@@ -17,6 +17,14 @@ export const MIME_BY_EXT: Record<string, string> = {
   svg: 'image/svg+xml',
   avif: 'image/avif',
   bmp: 'image/bmp',
+  // 动态频道的音频（落 channel-audio/ 前缀）。缺了这几项，
+  // <audio> 的每个请求都要额外 HEAD 一次才能拿到 Content-Type —— 播放器会连续发 Range 请求，
+  // 这个 HEAD 会被放大成「播一首歌打十几次 MinIO」。
+  mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  ogg: 'audio/ogg',
+  wav: 'audio/wav',
+  flac: 'audio/flac',
 }
 
 export interface StreamObjectOptions {

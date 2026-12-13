@@ -26,6 +26,7 @@ const nav = computed(() => [
   { to: '/admin/images', label: '图片', icon: 'image', badge: stats.value?.pending },
   { to: '/admin/comments', label: '评论', icon: 'comment', badge: stats.value?.comments },
   { to: '/admin/memes', label: '表情包', icon: 'star', badge: stats.value?.memePending },
+  { to: '/admin/channel', label: '动态频道', icon: 'message' },
   { to: '/admin/bio-review', label: '简介审核', icon: 'user' },
   { to: '/admin/users', label: '用户', icon: 'users' },
   { to: '/admin/categories', label: '分类', icon: 'grid' },
@@ -41,7 +42,7 @@ function active(item: { to: string; exact?: boolean }) {
   <div class="n-container max-w-[1400px] py-5 sm:py-7">
     <div class="grid gap-5 lg:grid-cols-[218px_minmax(0,1fr)] lg:items-start">
       <!-- sidebar -->
-      <aside class="lg:sticky lg:top-24">
+      <aside class="min-w-0 lg:sticky lg:top-24">
         <div class="hidden rounded-[24px] border border-line bg-surface p-3 lg:block">
           <div class="flex items-center gap-2.5 border-b border-line px-2 pb-3 pt-1">
             <span class="rotate-[-5deg]"><BrandMark :size="38" /></span>

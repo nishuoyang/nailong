@@ -16,6 +16,9 @@ model User {
   avatarUrl    String?  @map("avatar_url")
   bio          String?
   bioStatus    String?  @default("approved") @map("bio_status")
+  /// 「罗德岛动态频道」小红点的已读水位：进入 /channel 时更新。
+  /// null 表示从未看过，前端按「最近 24 小时发布的动态数」显示未读。
+  lastSeenAt   DateTime? @map("last_seen_at")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
@@ -28,6 +31,8 @@ model User {
   following   Follow[]     @relation("Follower")
   followers   Follow[]     @relation("Following")
   memes       Meme[]
+  channelPosts ChannelPost[]
+  channelLikes ChannelLike[]
 
   // 后台用户列表：无过滤 + ORDER BY created_at DESC
   @@index([createdAt])
@@ -308,5 +313,157 @@ model Meme {
   // 情绪筛选：WHERE status=? AND mood=?
   @@index([status, mood])
   // 我的投喂 + 每日上传配额：WHERE user_id=? AND created_at>=?
+  @@index([userId, createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 罗德岛动态频道（/channel）
+//
+// 设计约束（见 docs/罗德岛动态频道复刻-方案与计划.md §5）：
+// - **只有一个官方账号**（User.role='official'，username=rhodes_channel）。
+//   「以谁的身份发」由 personaId 决定，不给每位干员建账号：
+//   否则每次新增干员都要建号、改权限、处理登录态，而它们从不登录。
+// - **配图只存外链 + 溯源元数据**，不下载落盘（二创作品的授权状态必须可追溯）。
+// - **音乐的音源落 MinIO**（站内完整播放），其余字段与配图一样只记来源。
+// - 互动只有点赞，没有评论/转发/存图 —— 复刻原版「仅博士可见」的克制感。
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// 动态：官方号、管理员代发的内容共用一张表。
+///
+/// status 状态机：
+///   pending ──审核通过──> approved（等定时发布）/ published（立即发布）
+///   pending ──审核拒绝──> rejected
+///   published ──下架──> offline
+/// 「published」是唯一对公网可见的状态；AI 生成永远只写 pending，
+/// 人工过审是硬闸（这条不能为了省事放开）。
+model ChannelPost {
+  id          String    @id @default(uuid())
+  /// User.id。官方号是单一系统账号；管理员代发时也是同一个账号。
+  authorId    String    @map("author_id")
+  /// 以哪位干员的身份发；普通用户内容为 null（回退到账号自身昵称）
+  personaId   String?   @map("persona_id")
+  /// 正文：服务端 cleanText + 限长后入库，展示层按纯文本渲染
+  content     String
+  status      String    @default("pending")
+  /// 定时发布时刻；到点由服务端定时任务把 approved 翻成 published
+  scheduledAt DateTime? @map("scheduled_at")
+  publishedAt DateTime? @map("published_at")
+  likeCount   Int       @default(0) @map("like_count")
+  /// 内容来源：ai（定时生成）/ admin（后台手写）/ seed（种子）
+  source      String    @default("admin")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  author  User              @relation(fields: [authorId], references: [id])
+  persona ChannelPersona?   @relation(fields: [personaId], references: [id])
+  images  ChannelPostImage[]
+  track   ChannelPostTrack?
+  likes   ChannelLike[]
+
+  // 定时发布扫描：WHERE status='approved' AND scheduled_at<=now
+  @@index([status, scheduledAt])
+  // 时间线：WHERE status='published' ORDER BY published_at DESC
+  @@index([status, publishedAt])
+  // 后台「某人发的」列表
+  @@index([authorId, createdAt])
+}
+
+/// 配图：外链 + 出处元数据，不落盘。
+///
+/// url 是原图/缩略图直链；sourceUrl 是作品页（画师主页或 wiki 文件页）；
+/// artist / platform / license 是版权追溯的关键字段，缺一不可。
+model ChannelPostImage {
+  id        String  @id @default(uuid())
+  postId    String  @map("post_id")
+  url       String
+  /// 作品页 / 文件页，用于致谢页回链
+  sourceUrl String? @map("source_url")
+  artist    String?
+  /// pixiv / lofter / weibo / bilibili / bwiki / original
+  platform  String?
+  /// 授权状态：linked（仅外链未获授权）/ permitted（已获授权）/ cc
+  license   String?
+  /// 供读屏与「Pic.」下的说明文字
+  caption   String?
+  sortOrder Int     @default(0) @map("sort_order")
+
+  post ChannelPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, sortOrder])
+}
+
+/// 角色人设卡：后台发帖时选「以谁的身份」，也是 AI 生成 prompt 的输入。
+///
+/// traits 是 JSON 字符串（口癖/关系/禁忌），promptSeed 是可直接拼进 prompt 的人设摘要。
+/// 两者分开：后台可编辑 traits 做微调，而 promptSeed 是「经过收敛的版本」，
+/// 避免把原始档案整段塞进 prompt（既贵又容易让模型跑偏）。
+model ChannelPersona {
+  id         String  @id @default(uuid())
+  codename   String  @unique
+  /// 副标题 / 职业定位，如「六星术师 · 罗德岛公开领导人」
+  title      String?
+  avatarUrl  String? @map("avatar_url")
+  traits     String
+  promptSeed String  @map("prompt_seed")
+  isActive   Boolean @default(true) @map("is_active")
+  /// 侧栏角色列表的展示顺序
+  sortOrder  Int     @default(0) @map("sort_order")
+
+  posts ChannelPost[]
+
+  @@index([isActive])
+}
+
+/// 音乐曲目：音频文件落 MinIO（channel-audio/ 前缀），站内播放。
+model ChannelTrack {
+  id         String   @id @default(uuid())
+  title      String
+  /// 如「塞壬唱片-MSR」
+  artist     String?
+  album      String?
+  /// /minio/<bucket>/<name>
+  audioUrl   String   @map("audio_url")
+  coverUrl   String?  @map("cover_url")
+  /// 来源名：塞壬唱片 / 原创 / CC0 曲库 …
+  sourceName String?  @map("source_name")
+  sourceUrl  String?  @map("source_url")
+  /// 秒；由前端 audio metadata 或上传时探测补齐
+  duration   Int?
+  status     String   @default("pending")
+  uploadedBy String   @map("uploaded_by")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  posts ChannelPostTrack[]
+
+  @@index([status, createdAt])
+}
+
+/// 动态 ↔ 曲目：一条动态最多挂一首（1:1）。
+/// 之所以不把 trackId 直接塞进 ChannelPost：曲目有自己的审核状态与来源字段，
+/// 独立成表才能在「音乐」列表里复用到未挂动态的曲目。
+model ChannelPostTrack {
+  postId  String @id @map("post_id")
+  trackId String @map("track_id")
+
+  post  ChannelPost  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  track ChannelTrack @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@index([trackId])
+}
+
+/// 点赞：只有点赞，没有评论/收藏。
+/// 与 Image 的 Like 分开建表：两者的语义、状态机、清理策略都不同，
+/// 合表会让「删动态」变成一次跨实体的级联，得不偿失。
+model ChannelLike {
+  id        String   @id @default(uuid())
+  postId    String   @map("post_id")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  post ChannelPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([postId])
   @@index([userId, createdAt])
 }

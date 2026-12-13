@@ -1,0 +1,1348 @@
+/* ============================================================================
+   罗德岛动态频道 — 页面样式（只作用于 /channel）
+   ----------------------------------------------------------------------------
+   来源：BWIKI「罗德岛动态频道」页面的实际内联样式（2026-12 抓取）+ 明日方舟官网的 HUD 语汇。
+   类名沿用蓝本的 `ridc-` 前缀：一是让「对照蓝本」这件事能逐项对得上，二是撞车概率为零
+   （整站其它地方没有这个前缀），可以放心把样式写在全局，不需要 scoped 的哈希后缀。
+
+   为什么不做成 Tailwind 原子类：这套视觉的核心是渐变、透视网格、overlay 文本阴影、
+   音乐波形这类「组合出来的手感」，用原子类写会变成一行二十个 class 且仍然要写 CSS 变量。
+   这里直接写语义化的类，Tailwind 继续负责页面里其它通用布局。
+
+   ⚠️ 这一整份样式只在 `.ridc` 容器内生效（每条规则都以 .ridc 开头），
+   不会污染全站的暖色纸感主题。
+============================================================================ */
+
+.ridc {
+  --ridc-accent: #24cece;
+  --ridc-accent-deep: #00777c;
+  --ridc-ink: #252a2a;
+  --ridc-muted: #667171;
+  --ridc-line: #dce6e4;
+  --ridc-card: #ffffff;
+  --ridc-shell-top: #9b9f9f;
+  --ridc-shell-mid: #b8bcbc;
+  --ridc-shell-bottom: #c0c4c3;
+
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100dvh - var(--header-h));
+  padding: 22px 16px 96px;
+  overflow: hidden;
+  color: var(--ridc-ink);
+  background: linear-gradient(180deg, var(--ridc-shell-top), var(--ridc-shell-mid) 65%, var(--ridc-shell-bottom));
+  font: 15px/1.65 system-ui, -apple-system, 'Microsoft YaHei', sans-serif;
+}
+
+@media (min-width: 768px) {
+  .ridc {
+    padding: 26px 24px 110px;
+  }
+}
+
+/* 背景：透视网格 + 描边字 + 轨道 + 星点（全部 pointer-events: none） */
+.ridc-scene {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 650px;
+}
+.ridc-grid {
+  position: absolute;
+  top: 280px;
+  left: -60%;
+  width: 220%;
+  height: 200%;
+  background-image: linear-gradient(#5a60602e 1px, transparent 1px),
+    linear-gradient(90deg, #5a60602e 1px, transparent 1px);
+  background-size: 100px 68px;
+  transform-origin: center top;
+  transform: rotateX(68deg) rotateZ(-4deg);
+  mask-image: linear-gradient(transparent, #000 230px);
+  -webkit-mask-image: linear-gradient(transparent, #000 230px);
+}
+.ridc-outline {
+  position: absolute;
+  top: 200px;
+  left: 7%;
+  white-space: nowrap;
+  transform: rotate(-4deg);
+  color: transparent;
+  -webkit-text-stroke: 1px #686e6d;
+  opacity: 0.45;
+  font: bold italic 58px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+}
+.ridc-orbit {
+  position: absolute;
+  top: 480px;
+  right: 8%;
+  width: 240px;
+  height: 520px;
+  border: 1px solid #fafafa;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #666;
+  transform: rotate(-24deg);
+}
+.ridc-stars {
+  position: absolute;
+  top: 90px;
+  left: 5%;
+  color: #e9e9e9;
+  font: 28px/1.5 var(--font-mono);
+  letter-spacing: 12px;
+  transform: rotate(-8deg);
+  opacity: 0.6;
+}
+@media (max-width: 900px) {
+  .ridc-outline,
+  .ridc-orbit {
+    display: none;
+  }
+  .ridc-stars {
+    font-size: 20px;
+    letter-spacing: 8px;
+  }
+}
+
+/* ── 头部：:// TITLE ── */
+.ridc-head {
+  position: relative;
+  width: min(1240px, 100%);
+  margin: 0 auto 18px;
+  padding: 10px 4px 0;
+}
+.ridc-head__kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #1f4b4b;
+  font: 11px/1 var(--font-mono);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+.ridc-head__kicker::before {
+  content: '';
+  width: 26px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.ridc-head__title {
+  margin: 10px 0 0;
+  color: #12262a;
+  font-size: clamp(30px, 5vw, 46px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 #ffffff80;
+}
+.ridc-head__title span {
+  color: var(--ridc-accent-deep);
+}
+.ridc-head__en {
+  margin: 10px 0 0;
+  color: #0d5f63;
+  font: 12px/1.6 var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.ridc-head__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 12px;
+  color: #24413f;
+  font-size: 12px;
+}
+.ridc-head__dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.ridc-head__dot i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ridc-accent);
+  box-shadow: 0 0 0 3px #24cece33;
+  animation: ridc-pulse 2.4s ease-in-out infinite;
+}
+
+/* ── 布局：左导航 / 中间流 / 右小组件 ── */
+.ridc-layout {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  gap: 18px;
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  align-items: start;
+}
+@media (min-width: 1180px) {
+  .ridc-layout {
+    grid-template-columns: 208px minmax(0, 1fr) 268px;
+  }
+}
+@media (max-width: 900px) {
+  .ridc-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 左导航 */
+.ridc-nav {
+  position: sticky;
+  top: calc(var(--header-h) + 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #ffffffcc;
+  border-radius: 14px;
+  /* 0.5 的透明度会让栏底那段小字落在「半透明白 + 灰底」上，字发虚；
+     左栏是导航，不需要透出背景，给到 0.92 就够。 */
+  background: #ffffffeb;
+  backdrop-filter: blur(6px);
+}
+.ridc-nav__label {
+  padding: 2px 6px 6px;
+  color: var(--ridc-muted);
+  font: 10px/1 var(--font-mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.ridc-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #2c3a3a;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.ridc-nav__item:hover {
+  background: #ffffffcc;
+  color: #0d5f63;
+}
+.ridc-nav__item.is-active {
+  border-left-color: var(--ridc-accent);
+  background: #fff;
+  color: #006c70;
+  font-weight: 600;
+}
+.ridc-nav__item i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+}
+.ridc-nav__item.is-active i {
+  background: var(--ridc-accent);
+  opacity: 1;
+}
+.ridc-nav__count {
+  margin-left: auto;
+  color: var(--ridc-muted);
+  font: 11px/1 var(--font-mono);
+}
+.ridc-nav__item--secondary {
+  /* 窄屏隐藏：这两个入口在页脚/intro 里都有，chips 行留给内容筛选。
+     不能直接用 Tailwind 的 hidden —— 本文件的 .ridc-nav__item 会覆盖掉
+     `.hidden{display:none}`（同权重、后加载），表现是「明明加了 hidden 还在」。 */
+}
+@media (max-width: 639px) {
+  .ridc-nav__item--secondary,
+  .ridc-nav__label {
+    display: none;
+  }
+}
+.ridc-nav__foot {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid #ffffffcc;
+  color: #3a4c4a;
+  font-size: 11px;
+  line-height: 1.7;
+  /* 中文长句里混着「版权与撤下通道 →」这种不可断行的片段，窄栏里会顶出面板 */
+  overflow-wrap: anywhere;
+}
+.ridc-nav__foot a {
+  color: #006c70;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* 移动端：左导航折成横向 chips */
+@media (max-width: 900px) {
+  .ridc-nav {
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 8px;
+    scrollbar-width: none;
+  }
+  .ridc-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .ridc-nav__label,
+  .ridc-nav__item--secondary {
+  /* 窄屏隐藏：这两个入口在页脚/intro 里都有，chips 行留给内容筛选。
+     不能直接用 Tailwind 的 hidden —— 本文件的 .ridc-nav__item 会覆盖掉
+     `.hidden{display:none}`（同权重、后加载），表现是「明明加了 hidden 还在」。 */
+}
+@media (max-width: 639px) {
+  .ridc-nav__item--secondary,
+  .ridc-nav__label {
+    display: none;
+  }
+}
+.ridc-nav__foot {
+    display: none;
+  }
+  .ridc-nav__item {
+    flex: none;
+    min-height: 32px;
+    border-left: 0;
+    border-radius: 999px;
+    background: #ffffffb0;
+    padding: 0 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .ridc-nav__item.is-active {
+    background: #0d5f63;
+    color: #fff;
+  }
+  .ridc-nav__count {
+    display: none;
+  }
+}
+
+/* 主列 */
+.ridc-main {
+  min-width: 0;
+}
+
+/* ── 工具栏：关于 / 搜索 / 计数 ── */
+.ridc-toolbar {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(140px, 320px) auto;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid #ffffff;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 10px #263e3e0f;
+}
+@media (max-width: 640px) {
+  .ridc-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .ridc-toolbar__about {
+    display: none;
+  }
+  /* header 的 meta 行已经写着「共 N 条」，工具栏里再放一个会在窄屏被挤到第二行 */
+  .ridc-count {
+    display: none;
+  }
+}
+.ridc-toolbar__about {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  color: #1f3838;
+  font-size: 12px;
+  text-decoration: none;
+}
+.ridc-toolbar__about:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ridc-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.ridc-search input {
+  width: 100%;
+  height: 44px;
+  padding: 8px 36px 8px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #fffffff5;
+  box-shadow: 0 2px 8px #263e3e0f;
+  color: #303838;
+  font-size: 14px;
+}
+.ridc-search input::placeholder {
+  color: #707777;
+}
+.ridc-search input:focus {
+  outline: 3px solid #006b70;
+  outline-offset: 2px;
+}
+.ridc-search button {
+  position: absolute;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #6a7777;
+  cursor: pointer;
+}
+.ridc-search button:hover {
+  color: #006c70;
+}
+.ridc-count {
+  flex: none;
+  color: #243d3d;
+  font: 12px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ── 卡片流 ── */
+.ridc-feed {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+/* 蓝本在 1200px 容器里就是 3 列；本站主轴被左右侧栏压缩，
+   所以只在超宽屏（≥1560）才上 3 列，避免卡片被挤成一条窄柱。 */
+@media (min-width: 1560px) {
+  .ridc-feed {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .ridc-feed {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+.ridc-post {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--ridc-card);
+  box-shadow: 0 3px 12px #263e3e12;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+@media (hover: hover) {
+  .ridc-post:hover {
+    box-shadow: 0 7px 22px #263e3e26;
+  }
+}
+
+.ridc-type {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 5px 14px;
+  overflow: hidden;
+  color: var(--ridc-muted);
+  font: 12px/1.5 var(--font-mono);
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ridc-type b {
+  color: #2f3d3d;
+  font-weight: 600;
+}
+
+/* 封面 */
+.ridc-cover {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #d0d8d6;
+}
+.ridc-post--wide .ridc-cover {
+  /* 文字/音乐卡的铭牌才用 2:1：3:2 在手机上仍占掉半屏 */
+  aspect-ratio: 2 / 1;
+}
+.ridc-post--music .ridc-cover {
+  aspect-ratio: 1 / 1;
+}
+.ridc-cover::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 72px;
+  background: linear-gradient(#ffffffda, transparent);
+  content: '';
+  pointer-events: none;
+}
+.ridc-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 立绘是透明 PNG：用 contain 铺在冰蓝渐层上，切掉边缘会把人裁掉 */
+.ridc-cover--art {
+  background: radial-gradient(120% 100% at 50% 0%, #f2fbfa 0%, #d6ecea 45%, #bcd8d6 100%);
+}
+.ridc-cover--art img {
+  object-fit: contain;
+  object-position: center 32%;
+  padding: 10px 4px 0;
+  filter: drop-shadow(0 12px 19px #2a4a4a2e);
+}
+/* 配图角标：外链图片带出处提示 */
+.ridc-credit {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  max-width: calc(100% - 16px);
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #ffffffe0;
+  color: #4a5a58;
+  font: 10px/1.5 var(--font-mono);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ridc-credit:hover {
+  color: #006c70;
+  text-decoration: underline;
+}
+
+/* 文字卡 / 音乐卡的封面：一条 76px 的「类型带」，不是图片。
+   第一版把正文首句放大当封面，截图一看就发现和下面的正文重复了一遍 —— 已改掉。
+   第二版在带子里重复了代号，与作者行重复 —— 也去掉了。
+   现在带子里只有类型标记，作者/标题交给作者行，正文交给正文区，一层信息只出现一次。 */
+.ridc-cover--plate {
+  aspect-ratio: auto;
+  height: 76px;
+  background: linear-gradient(120deg, #eaf6f5 0%, #d8ebe9 60%, #c6dedc 100%);
+}
+.ridc-post--wide .ridc-cover--plate,
+.ridc-post--music .ridc-cover--plate {
+  aspect-ratio: auto;
+  height: 76px;
+}
+/* 铭牌带上不放 overlay 文字（作者行已经移到流里），
+   所以盖在它上面的白色渐变必须去掉 —— 暗色模式下它会变成一层白雾。 */
+.ridc-cover--plate::before {
+  display: none;
+}
+
+.ridc-plate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 0 16px;
+  overflow: hidden;
+  background-image: linear-gradient(#4c7c7a14 1px, transparent 1px),
+    linear-gradient(90deg, #4c7c7a14 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+.ridc-plate__mark {
+  flex: none;
+  color: #2f5250;
+  font: 11px/1 var(--font-mono);
+  letter-spacing: 0.26em;
+}
+.ridc-plate__line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, #2f52504d, transparent);
+}
+.ridc-plate__hint {
+  flex: none;
+  color: #6d8b88;
+  font: 10px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+}
+.ridc-post--music .ridc-cover--plate {
+  background: linear-gradient(120deg, #e2f5f3 0%, #cbe9e6 60%, #b3d7d4 100%);
+}
+
+/* 作者行（有封面时叠在封面左上；无封面时流式排在类型带下方） */
+.ridc-author--inline {
+  padding: 10px 14px 0;
+}
+.ridc-author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.ridc-card-author {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  left: 12px;
+  right: 10px;
+  text-shadow: 0 1px 6px #fff9;
+}
+.ridc-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-shadow: none;
+  box-shadow: 0 2px 6px #22403f33;
+  overflow: hidden;
+}
+.ridc-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ridc-author__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #1b2a29;
+}
+.ridc-author__title {
+  display: block;
+  color: #4c615f;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+/* 76px 的类型带上放不下两行（名字 + 副标题），副标题会和头像挤在一起。
+   带上只留名字，副标题在右栏「频道干员」里能看到。 */
+
+
+/* 正文 */
+.ridc-body {
+  padding: 12px 14px 4px;
+  color: #2b3737;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.ridc-body--flush {
+  padding-top: 14px;
+}
+.ridc-body__clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+}
+.ridc-body__more {
+  margin-top: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--ridc-accent-deep);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+}
+.ridc-body__more:hover {
+  text-decoration: underline;
+}
+
+/* 音乐卡：♪ 歌名 - 歌手 */
+.ridc-music {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% - 24px);
+  min-height: 68px;
+  margin: 2px 12px 6px;
+  padding: 10px 12px;
+  border: 1px solid #e3efed;
+  border-radius: 10px;
+  background: #f6fbfa;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.ridc-music:hover {
+  border-color: #b9e3e0;
+  background: #eef9f8;
+}
+.ridc-music__disc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #0e2b2b 0 26%, #1c4a49 27% 58%, #0e2b2b 59% 100%);
+  box-shadow: inset 0 0 0 1px #ffffff33;
+  color: #d9f6f4;
+  font-size: 15px;
+}
+.ridc-music.is-playing .ridc-music__disc {
+  animation: ridc-spin 6s linear infinite;
+}
+.ridc-music__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.45;
+}
+.ridc-music__title {
+  color: #1d2b2a;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ridc-music__artist {
+  overflow: hidden;
+  color: #778584;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ridc-music__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  width: 22px;
+  height: 20px;
+  margin-left: auto;
+  flex: none;
+  color: #b7c6c5;
+}
+.ridc-music__bars i {
+  flex: 1;
+  height: 55%;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: ridc-wave 0.8s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.ridc-music__bars i:nth-child(2) {
+  height: 75%;
+  animation-delay: -0.3s;
+}
+.ridc-music__bars i:nth-child(3) {
+  height: 100%;
+  animation-delay: -0.6s;
+}
+.ridc-music__bars i:nth-child(4) {
+  height: 65%;
+  animation-delay: -0.2s;
+}
+.ridc-music.is-playing .ridc-music__bars {
+  color: var(--ridc-accent-deep);
+}
+.ridc-music.is-playing .ridc-music__bars i {
+  animation-play-state: running;
+}
+.ridc-music__time {
+  margin-left: auto;
+  color: #7d8c8b;
+  font: 10px/1 var(--font-mono);
+}
+
+/* 点赞行 */
+.ridc-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 4px 12px 8px;
+}
+.ridc-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: #707979;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ridc-like__mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font: bold 20px/1 sans-serif;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.ridc-like[aria-pressed='true'] {
+  color: var(--ridc-accent-deep);
+}
+.ridc-like[aria-pressed='true'] .ridc-like__mark {
+  border-color: var(--ridc-accent);
+  background: var(--ridc-accent);
+  color: #fff;
+}
+.ridc-like:hover .ridc-like__mark {
+  transform: scale(1.06);
+}
+.ridc-like:active .ridc-like__mark {
+  transform: scale(0.94);
+}
+.ridc-like.is-bump .ridc-like__mark {
+  animation: ridc-bump 0.32s ease;
+}
+.ridc-actions__time {
+  margin-left: auto;
+  color: #8b9998;
+  font: 10px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+/* 空状态 / 骨架 */
+.ridc-empty {
+  grid-column: 1 / -1;
+  padding: 56px 20px;
+  border-radius: 14px;
+  background: #ffffffb8;
+  color: #3d5150;
+  text-align: center;
+}
+.ridc-empty b {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+.ridc-empty span {
+  color: #6b7d7b;
+  font-size: 12px;
+}
+.ridc-skel {
+  height: 320px;
+  border-radius: 12px;
+  background: linear-gradient(100deg, #ffffff59 30%, #ffffffd9 50%, #ffffff59 70%);
+  background-size: 220% 100%;
+  animation: ridc-shimmer 1.4s linear infinite;
+}
+
+/* 右栏小组件 */
+.ridc-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+@media (max-width: 1179px) {
+  .ridc-side {
+    display: none;
+  }
+}
+.ridc-widget {
+  padding: 14px;
+  border: 1px solid #ffffffb0;
+  border-radius: 14px;
+  background: #ffffffe0;
+  box-shadow: 0 4px 14px #263e3e0f;
+}
+.ridc-widget__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: #16302f;
+  font: 11px/1 var(--font-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.ridc-widget__title i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ridc-accent);
+}
+.ridc-widget__now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #f4fbfa;
+  cursor: pointer;
+  border: 0;
+  width: 100%;
+  text-align: left;
+}
+.ridc-widget__now:hover {
+  background: #eaf7f6;
+}
+.ridc-widget__disc {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #0e2b2b 0 24%, #1c4a49 25% 56%, #0e2b2b 57% 100%);
+  color: #d9f6f4;
+  font-size: 13px;
+}
+.ridc-widget__disc.is-playing {
+  animation: ridc-spin 6s linear infinite;
+}
+.ridc-widget__track {
+  min-width: 0;
+}
+.ridc-widget__track b {
+  display: block;
+  overflow: hidden;
+  color: #1d2b2a;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ridc-widget__track span {
+  color: #7b8a89;
+  font-size: 11px;
+}
+.ridc-roles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.ridc-role {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #2c3a3a;
+  text-align: left;
+  cursor: pointer;
+}
+.ridc-role:hover {
+  background: #f2f8f7;
+}
+.ridc-role.is-active {
+  background: #e6f5f4;
+  color: #006c70;
+  font-weight: 600;
+}
+.ridc-role__name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ridc-role__n {
+  color: #8b9998;
+  font: 10px/1 var(--font-mono);
+}
+
+
+/* 语义化文本层：页面里不再直接写死 #hex，否则暗色模式下会出现「深底深字」。
+   （这次的实测事故：右栏「频道规则」在暗色下几乎不可读 —— 因为那几行用的是
+   Tailwind 的 text-[#4c615f]，不跟随主题。） */
+.ridc-t-strong { color: #1d2b2a; }
+.ridc-t-body { color: #2b3737; }
+.ridc-t-muted { color: #4c615f; }
+.ridc-t-faint { color: #6b7d7b; }
+.ridc-t-link { color: #006c70; }
+.ridc-surface { background: #ffffffa8; }
+.dark .ridc .ridc-t-strong { color: #e6f4f2; }
+.dark .ridc .ridc-t-body { color: #cfe0de; }
+.dark .ridc .ridc-t-muted { color: #9db4b1; }
+.dark .ridc .ridc-t-faint { color: #829a97; }
+.dark .ridc .ridc-t-link { color: #56d9d3; }
+.dark .ridc .ridc-surface { background: #0f1e1dcc; }
+
+/* 页脚免责声明 */
+.ridc-foot {
+  width: min(1240px, 100%);
+  margin: 28px auto 0;
+  padding: 16px 18px;
+  border: 1px solid #ffffff88;
+  border-radius: 14px;
+  background: #ffffff9c;
+  color: #3c5150;
+  font-size: 11px;
+  line-height: 1.8;
+}
+.ridc-foot a {
+  color: #006c70;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ridc-foot b {
+  color: #16302f;
+}
+
+/* ── 悬浮播放器 ──
+   注意：它挂在 AppLayout 里、不在 .ridc 容器内（否则切页就跟着频道页一起销毁），
+   所以这里必须自己带一份色板变量，不能依赖 .ridc 继承下来的值。 */
+.ridc-player {
+  --ridc-accent: #24cece;
+  --ridc-accent-deep: #00777c;
+  position: fixed;
+  z-index: 70;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(680px, calc(100vw - 24px));
+  padding: 8px 10px;
+  border: 1px solid #24cece55;
+  border-radius: 14px;
+  background: #0d2424f2;
+  box-shadow: 0 18px 40px -18px #04201f;
+  color: #e7fbfa;
+  transform: translateX(-50%);
+  backdrop-filter: blur(10px);
+}
+@media (max-width: 900px) {
+  .ridc-player {
+    /* 移动端底部有 56px 的快捷 Dock（+ 安全区 + 一个凸起的中间按钮），
+       播放条必须让开它，否则会盖住「发现/工坊/收藏」这几个入口。 */
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 118px);
+  }
+}
+.ridc-player__disc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #061616 0 24%, #1c4a49 25% 56%, #061616 57% 100%);
+  color: #bff3f0;
+  font-size: 14px;
+  cursor: pointer;
+  border: 0;
+}
+.ridc-player.is-playing .ridc-player__disc {
+  animation: ridc-spin 6s linear infinite;
+}
+.ridc-player__meta {
+  min-width: 0;
+  width: 132px;
+  flex: none;
+}
+.ridc-player__meta b {
+  display: block;
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ridc-player__meta span {
+  display: block;
+  overflow: hidden;
+  color: #8fb6b3;
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ridc-player__bar {
+  position: relative;
+  flex: 1;
+  height: 26px;
+  min-width: 60px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.ridc-player__rail {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 99px;
+  background: #ffffff26;
+  overflow: hidden;
+}
+.ridc-player__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: 99px;
+  background: var(--ridc-accent);
+}
+.ridc-player__time {
+  flex: none;
+  color: #9fc7c4;
+  font: 10px/1 var(--font-mono);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.ridc-player__btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff14;
+  color: #e7fbfa;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+.ridc-player__btn:hover {
+  background: #ffffff26;
+}
+.ridc-player__btn--play {
+  width: 36px;
+  height: 36px;
+  background: var(--ridc-accent);
+  color: #04201f;
+}
+.ridc-player__btn--play:hover {
+  background: #4ee0e0;
+}
+@media (max-width: 560px) {
+  .ridc-player__meta {
+    width: 88px;
+  }
+  .ridc-player__time {
+    display: none;
+  }
+  .ridc-player {
+    gap: 8px;
+  }
+}
+
+/* ── 动效 ── */
+@keyframes ridc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ridc-wave {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes ridc-bump {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes ridc-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes ridc-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ridc *,
+  .ridc *::before,
+  .ridc *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* 暗色模式：冰川蓝在暗底上要提亮，否则对比度过低 */
+.dark .ridc {
+  --ridc-ink: #e7f2f1;
+  --ridc-muted: #93a8a6;
+  --ridc-line: #27403f;
+  --ridc-card: #12211f;
+  --ridc-shell-top: #0b1615;
+  --ridc-shell-mid: #101e1d;
+  --ridc-shell-bottom: #142524;
+  color: var(--ridc-ink);
+}
+.dark .ridc .ridc-head__title,
+.dark .ridc .ridc-head__kicker,
+.dark .ridc .ridc-head__en,
+.dark .ridc .ridc-head__meta,
+.dark .ridc .ridc-count,
+.dark .ridc .ridc-toolbar__about {
+  color: #d6ecea;
+}
+.dark .ridc .ridc-head__title span {
+  color: #4ee0e0;
+}
+.dark .ridc .ridc-intro,
+.dark .ridc .ridc-toolbar {
+  border-color: #27403f;
+  background: #0f1e1dcc;
+}
+.dark .ridc .ridc-intro h2 {
+  color: #e6f4f2;
+}
+.dark .ridc .ridc-intro p {
+  color: #9db4b1;
+}
+.dark .ridc .ridc-nav,
+.dark .ridc .ridc-widget,
+.dark .ridc .ridc-foot {
+  border-color: #27403f;
+  background: #0f1e1dcc;
+  color: #c8dbd9;
+}
+.dark .ridc .ridc-nav__item {
+  color: #b9cdcb;
+}
+.dark .ridc .ridc-nav__item.is-active {
+  background: #16302f;
+  color: #7ef0ec;
+}
+.dark .ridc .ridc-nav__item--secondary {
+  /* 窄屏隐藏：这两个入口在页脚/intro 里都有，chips 行留给内容筛选。
+     不能直接用 Tailwind 的 hidden —— 本文件的 .ridc-nav__item 会覆盖掉
+     `.hidden{display:none}`（同权重、后加载），表现是「明明加了 hidden 还在」。 */
+}
+@media (max-width: 639px) {
+  .ridc-nav__item--secondary,
+  .ridc-nav__label {
+    display: none;
+  }
+}
+.ridc-nav__foot {
+  border-color: #27403f;
+  color: #93a8a6;
+}
+.dark .ridc .ridc-type {
+  color: #8fa4a2;
+}
+.dark .ridc .ridc-type b {
+  color: #cfe3e1;
+}
+.dark .ridc .ridc-author__name {
+  color: #eaf6f4;
+}
+.dark .ridc .ridc-author__title {
+  color: #9db4b1;
+}
+.dark .ridc .ridc-card-author {
+  text-shadow: 0 1px 8px #04100fcc;
+}
+.dark .ridc .ridc-body {
+  color: #cfe0de;
+}
+.dark .ridc .ridc-cover--plate {
+  background: linear-gradient(120deg, #16302f 0%, #122524 60%, #0f1f1e 100%);
+}
+.dark .ridc .ridc-plate__mark {
+  color: #9dc0bd;
+}
+.dark .ridc .ridc-plate__hint {
+  color: #6f8b88;
+}
+.dark .ridc .ridc-plate__line {
+  background: linear-gradient(90deg, #9dc0bd44, transparent);
+}
+.dark .ridc .ridc-cover--art {
+  background: radial-gradient(120% 100% at 50% 0%, #1b3433 0%, #122524 45%, #0d1b1a 100%);
+}
+.dark .ridc .ridc-music {
+  border-color: #27403f;
+  background: #16302f;
+}
+.dark .ridc .ridc-music:hover {
+  background: #1b3a39;
+}
+.dark .ridc .ridc-music__title {
+  color: #e7f5f3;
+}
+.dark .ridc .ridc-music__artist {
+  color: #8fa8a5;
+}
+.dark .ridc .ridc-search input {
+  background: #0f1e1dd9;
+  color: #dceeed;
+}
+.dark .ridc .ridc-search input::placeholder {
+  color: #7d9492;
+}
+.dark .ridc .ridc-empty {
+  background: #0f1e1dcc;
+  color: #b7cbc9;
+}
+.dark .ridc .ridc-skel {
+  background: linear-gradient(100deg, #14252380 30%, #1f3836 50%, #14252380 70%);
+  background-size: 220% 100%;
+}
+.dark .ridc .ridc-role {
+  color: #c2d6d4;
+}
+.dark .ridc .ridc-role:hover {
+  background: #16302f;
+}
+.dark .ridc .ridc-role.is-active {
+  background: #16302f;
+  color: #7ef0ec;
+}
+.dark .ridc .ridc-actions__time,
+.dark .ridc .ridc-role__n,
+.dark .ridc .ridc-music__time {
+  color: #7d9492;
+}

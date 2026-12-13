@@ -100,6 +100,26 @@ export class RedisService implements OnModuleDestroy {
   }
 
   /**
+   * `SET key value NX EX ttl` —— 抢锁语义，返回「是否抢到」。
+   *
+   * 与 set() 的关键区别：set() 失败时返回 false，含义是「没写成功」，调用方通常会失败重试；
+   * 而这里的 false 是**正常的业务结果**（别人已经持锁）。两者不能混用同一个返回值语义，
+   * 所以单独开一个方法，并且把「Redis 不可用」也归为「没抢到」——
+   * 定时任务宁可这一轮不跑，也不能在没有互斥保护的情况下跑。
+   *
+   * @returns true = 抢到锁；false = 已被别人持有，或 Redis 不可用
+   */
+  async setNx(key: string, value: string, ttlSeconds: number): Promise<boolean> {
+    try {
+      const result = await this.redis.set(key, value, 'EX', ttlSeconds, 'NX');
+      return result === 'OK';
+    } catch (err) {
+      this.logErrorThrottled(err as Error);
+      return false;
+    }
+  }
+
+  /**
    * 哈希字段自增（fail-open）。视图计数用：读接口不再写 SQLite，
    * 增量先进 Redis，由定时任务批量回写（见 ImagesService.flushViewCounts）。
    * Redis 不可用时静默放弃本次计数，调用方无需感知。

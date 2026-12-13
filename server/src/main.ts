@@ -154,7 +154,12 @@ async function bootstrap() {
       'Content-Security-Policy',
       // img-src 必须允许 blob:：投稿页用 URL.createObjectURL() 生成本地预览图，
       // 少了这一项，生产环境（Nest 下发 CSP）里预览会直接裂成破图标。
-      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; frame-src https://player.bilibili.com; frame-ancestors 'none';",
+      //
+      // img-src 还必须允许 https:：罗德岛动态频道的二创配图按方案是「外链引用、不落盘」
+      // （见 docs/罗德岛动态频道复刻-方案与计划.md 决策 4），图源在 patchwiki 等站外域名。
+      // 只放宽图片：script-src 仍是 'self'，style/font/connect 一律不放宽 ——
+      // 图片不会执行脚本，而 SVG 以 <img> 载入时同样被浏览器禁止执行内部脚本。
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self'; font-src 'self' data:; media-src 'self'; frame-src https://player.bilibili.com; frame-ancestors 'none';",
     );
     next();
   });
