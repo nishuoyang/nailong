@@ -35,12 +35,14 @@ export interface ChannelImageInput {
 
 export interface ListPostsParams {
   size?: number
-  /** 游标：上一页最后一条的 publishedAt（ISO 字符串） */
+  /** 游标：上一页最后一条的 `publishedAt|id`，兼容旧的单独 ISO 时间 */
   before?: string
   /** 角色 id 过滤（侧栏点角色） */
   personaId?: string
-  /** 关键词（正文 / 角色代号）——客户端也会本地过滤，这里作为兜底 */
+  /** 关键词（正文 / 角色代号） */
   q?: string
+  /** 卡片类型过滤：pic / text / music；缺省或 all 表示全部 */
+  type?: string
 }
 
 @Injectable()
@@ -116,27 +118,38 @@ export class ChannelService {
 
   async listPosts(params: ListPostsParams, viewerId?: string) {
     const size = Math.min(Math.max(params.size ?? 20, 1), 60)
-    const where: Prisma.ChannelPostWhereInput = { status: PUBLISHED }
+    const filters: Prisma.ChannelPostWhereInput[] = [{ status: PUBLISHED }]
 
-    if (params.personaId) where.personaId = params.personaId
-
-    if (params.before) {
-      const before = new Date(params.before)
-      if (Number.isNaN(before.getTime())) throw new BadRequestException('before 不是合法时间')
-      where.publishedAt = { lt: before }
-    }
+    if (params.personaId) filters.push({ personaId: params.personaId })
 
     const term = params.q?.trim()
     if (term) {
-      where.OR = [
-        { content: { contains: term } },
-        { persona: { codename: { contains: term } } },
-      ]
+      filters.push({
+        OR: [{ content: { contains: term } }, { persona: { codename: { contains: term } } }],
+      })
     }
+
+    const kind = params.type?.trim().toLowerCase()
+    if (kind === 'pic') {
+      filters.push({ track: { is: null } }, { images: { some: {} } })
+    } else if (kind === 'text') {
+      filters.push({ track: { is: null } }, { images: { none: {} } })
+    } else if (kind === 'music') {
+      filters.push({ track: { isNot: null } })
+    } else if (kind && kind !== 'all') {
+      throw new BadRequestException('type 只能是 pic / text / music / all')
+    }
+
+    const where: Prisma.ChannelPostWhereInput = { AND: filters }
+    const pageFilters = [...filters]
+    if (params.before) {
+      pageFilters.push(this.parsePostCursor(params.before))
+    }
+    const pageWhere: Prisma.ChannelPostWhereInput = { AND: pageFilters }
 
     // 多取一条判断 hasMore，避免额外 count（SQLite 上 count 也是全表扫）
     const rows = await this.prisma.channelPost.findMany({
-      where,
+      where: pageWhere,
       include: POST_INCLUDE,
       orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
       take: size + 1,
@@ -150,8 +163,10 @@ export class ChannelService {
       meta: {
         size,
         hasMore,
-        nextBefore: hasMore ? (page[page.length - 1].publishedAt?.toISOString() ?? null) : null,
-        total: await this.prisma.channelPost.count({ where: { status: PUBLISHED } }),
+        nextBefore: hasMore
+          ? this.formatPostCursor(page[page.length - 1].publishedAt, page[page.length - 1].id)
+          : null,
+        total: await this.prisma.channelPost.count({ where }),
       },
     }
   }
@@ -618,5 +633,28 @@ export class ChannelService {
     const date = new Date(raw)
     if (Number.isNaN(date.getTime())) throw new BadRequestException('时间格式不正确')
     return date
+  }
+
+  /**
+   * 动态游标使用 `publishedAt|id`。
+   *
+   * 只按时间翻页时，同一毫秒发布的动态会在 `published_at < before` 下被跳过；
+   * 把 id 作为第二排序键一起编码即可稳定续页。旧客户端传纯 ISO 时间仍然兼容。
+   */
+  private parsePostCursor(raw: string): Prisma.ChannelPostWhereInput {
+    const [rawDate, id] = raw.split('|')
+    const date = new Date(rawDate)
+    if (Number.isNaN(date.getTime())) throw new BadRequestException('before 不是合法游标')
+    if (!id) return { publishedAt: { lt: date } }
+    return {
+      OR: [
+        { publishedAt: { lt: date } },
+        { publishedAt: date, id: { lt: id } },
+      ],
+    }
+  }
+
+  private formatPostCursor(date: Date | null, id: string): string | null {
+    return date ? `${date.toISOString()}|${id}` : null
   }
 }

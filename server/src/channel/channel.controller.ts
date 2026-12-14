@@ -24,10 +24,11 @@ export class ChannelController {
     @Query('before') before?: string,
     @Query('personaId') personaId?: string,
     @Query('q') q?: string,
+    @Query('type') type?: string,
     @CurrentUser() user?: Viewer,
   ) {
     return this.channel.listPosts(
-      { size: size ? Number(size) : undefined, before, personaId, q },
+      { size: size ? Number(size) : undefined, before, personaId, q, type },
       user?.id,
     )
   }
