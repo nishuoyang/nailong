@@ -105,7 +105,7 @@ onMounted(async () => {
           <span>真实角色图像</span>
         </header>
         <p>
-          频道使用的干员头像为真实角色图像，取自社区图像镜像
+          频道使用的干员头像与频道图标为真实角色图像，取自 BWIKI 罗德岛动态频道页面及社区图像镜像
           <a href="https://github.com/Aceship/Arknight-Images" target="_blank" rel="noopener noreferrer">
             Aceship/Arknight-Images
           </a>

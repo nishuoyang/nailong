@@ -181,14 +181,29 @@ function applyMasonry() {
   const cards = [...grid.querySelectorAll<HTMLElement>(':scope > .ak-card')]
   if (cards.length === 0) return
 
-  const rowGap = Number.parseFloat(getComputedStyle(grid).rowGap) || 0
+  const gridStyle = getComputedStyle(grid)
+  const rowGap = Number.parseFloat(gridStyle.rowGap) || 0
+  const columns = Math.max(1, gridStyle.gridTemplateColumns.split(/\s+/).filter(Boolean).length)
+
   cards.forEach((card) => {
+    card.style.gridColumn = ''
+    card.style.gridRowStart = ''
     card.style.gridRowEnd = ''
   })
   const heights = cards.map((card) => card.getBoundingClientRect().height)
+  const cursors = Array.from({ length: columns }, () => 1)
+
+  // 原版按奇偶列分别向下堆叠：第 0、2、4… 张留在左列，第 1、3、5… 张留在右列。
+  // 显式计算每条列的下一行，避免 CSS 自动排布把第三张塞到较短的右列。
   cards.forEach((card, index) => {
+    const columnIndex = index % columns
+    const start = cursors[columnIndex]
     const span = Math.ceil((heights[index] + rowGap) / (1 + rowGap))
-    card.style.gridRowEnd = `span ${Math.max(1, span)}`
+    const rowSpan = Math.max(1, span)
+    card.style.gridColumn = String(columnIndex + 1)
+    card.style.gridRowStart = String(start)
+    card.style.gridRowEnd = String(start + rowSpan)
+    cursors[columnIndex] = start + rowSpan
   })
 }
 
@@ -294,9 +309,10 @@ onBeforeUnmount(() => {
 
       <div v-else ref="feedEl" class="ak-feed">
         <ChannelPostCard
-          v-for="post in posts"
+          v-for="(post, index) in posts"
           :key="post.id"
           :post="post"
+          :eager="index < 2"
           @like="onLike"
           @media-load="scheduleMasonry"
         />

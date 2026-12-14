@@ -5,7 +5,7 @@ import ChannelAuthorBadge from '@/components/channel/ChannelAuthorBadge.vue'
 import { useChannelPlayer } from '@/stores/channelPlayer'
 import type { ChannelPost } from '@/api/channel'
 
-const props = defineProps<{ post: ChannelPost }>()
+const props = defineProps<{ post: ChannelPost; eager?: boolean }>()
 const emit = defineEmits<{
   (e: 'like', id: string): void
   (e: 'media-load'): void
@@ -38,21 +38,14 @@ const displayName = computed(() => props.post.displayName)
 const authorName = computed(() =>
   props.post.author.username === 'rhodes_channel' ? 'Dr.初梦' : props.post.author.username,
 )
+const authorAvatar = computed(
+  () =>
+    props.post.author.avatarUrl ??
+    (props.post.author.username === 'rhodes_channel' ? '/channel/curator-mark.svg' : null),
+)
 const track = computed(() => props.post.track)
 const isCurrent = computed(() => !!track.value && player.current?.id === track.value.id)
 const isPlayingThis = computed(() => isCurrent.value && player.playing)
-
-const timeText = computed(() => {
-  const raw = props.post.publishedAt ?? props.post.createdAt
-  const date = new Date(raw)
-  if (Number.isNaN(date.getTime())) return ''
-  const diff = Date.now() - date.getTime()
-  if (diff < 60_000) return '刚刚'
-  if (diff < 3600_000) return `${Math.floor(diff / 60_000)} 分钟前`
-  if (diff < 86400_000) return `${Math.floor(diff / 3600_000)} 小时前`
-  if (diff < 7 * 86400_000) return `${Math.floor(diff / 86400_000)} 天前`
-  return `${date.getMonth() + 1} 月 ${date.getDate()} 日`
-})
 
 function measureClamp() {
   const el = bodyEl.value
@@ -102,7 +95,6 @@ watch(
   >
     <div class="ak-card__label-row">
       <span class="ak-card__label">{{ kind }}</span>
-      <span class="ak-card__time">{{ timeText }}</span>
     </div>
 
     <template v-if="kind === 'Pic.'">
@@ -113,7 +105,7 @@ watch(
             :key="image.id"
             :src="image.url"
             :alt="image.caption || `${displayName} 的动态配图 ${index + 1}`"
-            :loading="index === 0 ? 'eager' : 'lazy'"
+            :loading="eager && index === 0 ? 'eager' : 'lazy'"
             decoding="async"
             @load="onMediaLoad"
             @error="onMediaLoad"
@@ -214,11 +206,11 @@ watch(
         tone="byline"
         :size="30"
         :name="authorName"
-        :avatar-url="post.author.avatarUrl"
+        :avatar-url="authorAvatar"
       />
       <button
         class="ak-like"
-        :class="{ 'ak-like--bump': bump }"
+        :class="{ 'ak-like--bump': bump, 'has-likes': post.likeCount > 0 || post.liked }"
         :aria-pressed="post.liked"
         :aria-label="`点赞（当前 ${post.likeCount}）`"
         @click="onLike"

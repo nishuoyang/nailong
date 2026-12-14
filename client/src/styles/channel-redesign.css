@@ -413,10 +413,13 @@
   background: rgba(24, 32, 35, 0.44);
   color: rgba(255, 255, 255, 0.9);
   text-decoration: none;
-  opacity: 0.66;
+  opacity: 0;
+  transition: opacity 0.16s ease;
   backdrop-filter: blur(5px);
 }
 
+.ak-card__media:hover .ak-card__credit,
+.ak-card__media:focus-within .ak-card__credit,
 .ak-card__credit:hover,
 .ak-card__credit:focus-visible {
   opacity: 1;
@@ -758,7 +761,14 @@
   color: #8d969a;
   font: 500 12px/1 var(--font-mono);
   cursor: pointer;
-  transition: color 0.16s ease, background 0.16s ease;
+  opacity: 0;
+  transition: color 0.16s ease, background 0.16s ease, opacity 0.16s ease;
+}
+
+.ak-card:hover .ak-like,
+.ak-like:focus-visible,
+.ak-like.has-likes {
+  opacity: 1;
 }
 
 .ak-like:hover {
@@ -772,6 +782,12 @@
 
 .ak-like--bump {
   animation: ak-like-bump 0.32s ease;
+}
+
+@media (hover: none) {
+  .ak-like {
+    opacity: 0.72;
+  }
 }
 
 /* ----------------------------------------------------------------------------
