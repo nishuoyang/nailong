@@ -21,6 +21,16 @@ const PUBLISHED = 'published'
  * 后台以后给 persona 写入 avatarUrl 时，数据库值优先。
  */
 const PERSONA_AVATAR_FALLBACKS: Record<string, string> = {
+  feed流助手_DoctorMail: '/channel/doctor-mail-mark.svg',
+  桃金娘: '/channel/avatars/char_original_myrtle.png',
+  缪尔赛思: '/channel/avatars/char_249_mlyss.png',
+  暗索: '/channel/avatars/char_original_rope.png',
+  烈夏: '/channel/avatars/char_original_liexia.png',
+  蜜莓: '/channel/avatars/char_original_honeyberry.png',
+  Medic: '/channel/avatars/char_original_medic.png',
+  谬因: '/channel/avatars/char_original_muyin.png',
+  可露希尔: '/channel/avatars/char_original_closure.png',
+  绮良: '/channel/avatars/char_original_qiliang.png',
   阿米娅: '/channel/avatars/char_002_amiya.png',
   能天使: '/channel/avatars/char_103_angel.png',
   凯尔希: '/channel/avatars/char_003_kalts.png',
@@ -29,7 +39,7 @@ const PERSONA_AVATAR_FALLBACKS: Record<string, string> = {
   德克萨斯: '/channel/avatars/char_102_texas.png',
   银灰: '/channel/avatars/char_172_svrash.png',
   史尔特尔: '/channel/avatars/char_350_surtr.png',
-  塞壬唱片bot: '/channel/siren-mark.svg',
+  塞壬唱片bot: '/channel/avatars/char_original_siren.png',
 }
 
 function resolvePersonaAvatar(codename: string, avatarUrl: string | null): string | null {

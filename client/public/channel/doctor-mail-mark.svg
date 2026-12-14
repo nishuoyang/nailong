@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="32" fill="#2c3134"/>
+  <rect x="15" y="19" width="34" height="22" rx="2.5" fill="none" stroke="#f1f4f4" stroke-width="3"/>
+  <path d="m17 22 15 11 15-11" fill="none" stroke="#f1f4f4" stroke-width="3" stroke-linejoin="round"/>
+  <text x="32" y="50" fill="#f1f4f4" font-family="Arial, sans-serif" font-size="7" font-weight="700" text-anchor="middle">
+    DoctorMail
+  </text>
+</svg>

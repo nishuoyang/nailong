@@ -268,9 +268,12 @@ export class ChannelSchedulerService implements OnModuleInit, OnModuleDestroy {
     const startedAt = Date.now()
     try {
       const batch = await this.batchSize()
-      // 塞壬唱片bot 不发文字帖子（它只在有人上传曲目时挂音乐卡），所以排除
+      // 塞壬唱片bot 只发音乐卡，feed助手只转发频道内容，都不参与文字生成
       const candidates = await this.prisma.channelPersona.findMany({
-        where: { isActive: true, NOT: { codename: '塞壬唱片bot' } },
+        where: {
+          isActive: true,
+          NOT: { codename: { in: ['塞壬唱片bot', 'feed流助手_DoctorMail'] } },
+        },
         orderBy: { sortOrder: 'asc' },
       })
       if (candidates.length === 0) {
