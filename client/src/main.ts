@@ -5,9 +5,8 @@ import App from './App.vue'
 import router from './router'
 import { reveal } from './directives/reveal'
 import './style.css'
-// 频道样式是全局的（.ridc- 前缀隔离）：悬浮播放条挂在 AppLayout 里，
-// 不属于频道页，所以不能只在页面组件里 import。
-import './styles/channel.css'
+// 频道样式是全局的：悬浮播放条挂在 AppLayout，频道壳与隔离样式都放在这里。
+import './styles/channel-redesign.css'
 
 // Element Plus is auto-imported per component (see vite.config.ts). Do not
 // app.use(ElementPlus) here: it would pull the full 877 KB bundle into the shell.

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { formatClock, useChannelPlayer } from '@/stores/channelPlayer'
 
@@ -10,9 +11,23 @@ import { formatClock, useChannelPlayer } from '@/stores/channelPlayer'
  * 音频也不会被卸载 —— 「切页不中断」是组件位置决定的，不是靠 keep-alive 硬留。
  */
 const player = useChannelPlayer()
+const route = useRoute()
 const bar = ref<HTMLElement | null>(null)
 
-const visible = computed(() => !!player.current && player.queue.length > 0)
+/**
+ * 播放器只在真的发声时出现。
+ *
+ * 刷新后 store 会恢复队列与进度，但不会自动播放；此时把所有路由都挂上一条
+ * 暂停态播放条，会污染频道首屏，甚至盖住后台表单。后台始终保持干净，
+ * 离开频道且仍在播放时才显示全站迷你条。
+ */
+const visible = computed(
+  () =>
+    !!player.current &&
+    player.queue.length > 0 &&
+    player.playing &&
+    !route.path.startsWith('/admin'),
+)
 
 function onSeek(event: MouseEvent) {
   const el = bar.value
@@ -27,7 +42,11 @@ const total = computed(() => player.duration || player.current?.duration || 0)
 
 <template>
   <Transition name="ridc-player">
-    <div v-if="visible" class="ridc-player" :class="{ 'is-playing': player.playing }">
+    <div
+      v-if="visible"
+      class="ridc-player"
+      :class="{ 'is-playing': player.playing, 'is-channel': route.meta.channelShell === true }"
+    >
       <button
         class="ridc-player__disc"
         :aria-label="player.playing ? '暂停' : '播放'"

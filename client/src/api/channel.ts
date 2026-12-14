@@ -68,6 +68,7 @@ export async function fetchChannelPosts(params: {
   before?: string
   personaId?: string
   q?: string
+  type?: 'pic' | 'text' | 'music'
 } = {}): Promise<ChannelPostList> {
   const res = await request.get<{
     data: ChannelPost[]
