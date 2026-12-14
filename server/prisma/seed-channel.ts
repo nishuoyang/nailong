@@ -21,6 +21,8 @@ type PersonaSeed = {
   codename: string
   title: string
   sortOrder: number
+  /** 真实干员头像，静态资源来自 Aceship/Arknight-Images（致谢页列出来源）。 */
+  avatarUrl?: string
   /** 后台可读的人设要点（JSON 字符串） */
   traits: {
     voice: string
@@ -37,6 +39,7 @@ const PERSONAS: PersonaSeed[] = [
     codename: '阿米娅',
     title: '五星术师 · 罗德岛公开领导人',
     sortOrder: 10,
+    avatarUrl: '/channel/avatars/char_002_amiya.png',
     traits: {
       voice: '温柔、分寸感强，句子里常带停顿与自省；称对方为「博士」',
       topics: ['工作日常', '对同伴的关心', '深夜的自我打气', '罗德岛的三餐与天气'],
@@ -53,6 +56,7 @@ const PERSONAS: PersonaSeed[] = [
     codename: '能天使',
     title: '五星狙击 · 企鹅物流',
     sortOrder: 20,
+    avatarUrl: '/channel/avatars/char_103_angel.png',
     traits: {
       voice: '元气、跳跃，爱用感叹号，口头禅「啊噗鲁派」',
       topics: ['苹果派', '摸鱼', '恶作剧', '和德克萨斯拌嘴'],
@@ -69,6 +73,7 @@ const PERSONAS: PersonaSeed[] = [
     codename: '凯尔希',
     title: '六星医疗 · 罗德岛最高管理者之一',
     sortOrder: 30,
+    avatarUrl: '/channel/avatars/char_003_kalts.png',
     traits: {
       voice: '冷静、简短、毒舌，几乎不用感叹号；偶尔一句突如其来的温和',
       topics: ['医疗部规章', '报告与数据', '对下属的敲打', '深夜的办公室'],
@@ -86,6 +91,7 @@ const PERSONAS: PersonaSeed[] = [
     codename: '斯卡蒂',
     title: '六星近卫 · 深海猎人',
     sortOrder: 40,
+    avatarUrl: '/channel/avatars/char_263_skadi.png',
     traits: {
       voice: '寡言、句子短、少用标点修饰；谈海时会多说两句',
       topics: ['海', '发呆', '雨', '安静的地方'],
@@ -102,6 +108,7 @@ const PERSONAS: PersonaSeed[] = [
     codename: 'W',
     title: '六星狙击 · 萨卡兹佣兵',
     sortOrder: 50,
+    avatarUrl: '/channel/avatars/char_113_cqbw.png',
     traits: {
       voice: '调侃、危险、爱开玩笑，句尾常带反问',
       topics: ['恶作剧', '调侃博士', '爆炸物', '看别人手忙脚乱'],
@@ -118,6 +125,7 @@ const PERSONAS: PersonaSeed[] = [
     codename: '德克萨斯',
     title: '五星近卫 · 企鹅物流',
     sortOrder: 60,
+    avatarUrl: '/channel/avatars/char_102_texas.png',
     traits: {
       voice: '话少、直接、冷幽默',
       topics: ['深夜', '酒', '香烟（不点）', '吐槽能天使'],
@@ -134,6 +142,7 @@ const PERSONAS: PersonaSeed[] = [
     codename: '银灰',
     title: '六星近卫 · 谢拉格',
     sortOrder: 70,
+    avatarUrl: '/channel/avatars/char_172_svrash.png',
     traits: {
       voice: '优雅、从容、带一点商人的算计感',
       topics: ['雪境', '茶', '商业', '崖心'],
@@ -150,6 +159,7 @@ const PERSONAS: PersonaSeed[] = [
     codename: '史尔特尔',
     title: '六星术师 · 独立行动者',
     sortOrder: 80,
+    avatarUrl: '/channel/avatars/char_350_surtr.png',
     traits: {
       voice: '慵懒、短句、怕麻烦，常用「下了」收尾',
       topics: ['睡觉', '不想动', '空调与被炉', '拒绝社交'],
@@ -203,6 +213,7 @@ const PERSONAS: PersonaSeed[] = [
     codename: '塞壬唱片bot',
     title: '塞壬唱片-MSR · 官方账号',
     sortOrder: 200,
+    avatarUrl: '/channel/siren-mark.svg',
     traits: {
       voice: '冷静的机器播报腔，只报曲名、艺术家与一句说明',
       topics: ['新曲发布', '曲目推荐', '专辑说明'],
@@ -258,7 +269,7 @@ const POSTS: PostSeed[] = [
   {
     id: 'seed-post-01',
     persona: '阿米娅',
-    minutesAgo: 720,
+    minutesAgo: 5,
     content:
       '把今天的报告整理完，抬头发现窗外已经亮了。\n\n博士，如果你这会儿还醒着，记得喝点水。罗德岛的早晨，我先替你看着。',
     images: [
@@ -273,7 +284,7 @@ const POSTS: PostSeed[] = [
   {
     id: 'seed-post-02',
     persona: '能天使',
-    minutesAgo: 610,
+    minutesAgo: 85,
     content:
       '啊噗鲁派！今天也是平安无事的一天——因为我在仓库后面发现了一家超好吃的苹果派！\n分给德克萨斯一块，她看都没看就吃了，说明是认可吧？一定是认可吧！',
     images: [
@@ -288,14 +299,14 @@ const POSTS: PostSeed[] = [
   {
     id: 'seed-post-03',
     persona: '凯尔希',
-    minutesAgo: 520,
+    minutesAgo: 35,
     content:
       '提醒一下：报告里「大致」「可能」「应该」这三个词，如果出现在结论句里，我会认为你没有做实验，只是在猜。\n\nMon3tr 今天已经把三份这样的报告退回去了。重写的时候，请把数据放在前面。',
   },
   {
     id: 'seed-post-04',
     persona: '斯卡蒂',
-    minutesAgo: 430,
+    minutesAgo: 140,
     content:
       '海很安静。\n\n今天没有任务，我在甲板上坐了很久，风里有盐的味道。有些事想不起来，有些事不想想起来。\n你们这里的海，比记忆里的要暖一点。',
     images: [
@@ -310,21 +321,21 @@ const POSTS: PostSeed[] = [
   {
     id: 'seed-post-05',
     persona: 'W',
-    minutesAgo: 350,
+    minutesAgo: 320,
     content:
       '听说有人把我的名字写在「需要重点关注的干员」名单第一行？\n\n真让人高兴，博士。至少你还记得把我放在第一位。\n（放心，我什么都没做。暂时。）',
   },
   {
     id: 'seed-post-06',
     persona: '德克萨斯',
-    minutesAgo: 280,
+    minutesAgo: 380,
     content:
       '凌晨两点，走廊尽头有人在吃苹果派，声音很响。\n\n不用猜了，是能天使。\n我把她的汽水换成了水，她到现在都没发现。',
   },
   {
     id: 'seed-post-07',
     persona: '银灰',
-    minutesAgo: 210,
+    minutesAgo: 200,
     content:
       '谢拉格的雪今年落得早。\n\n喀兰贸易的季度报表已经送到，数字比风景好看一些，但也就一些。\n博士，若有空，来喝一杯热茶。这里的窗景值得看。',
     images: [
@@ -339,20 +350,20 @@ const POSTS: PostSeed[] = [
   {
     id: 'seed-post-08',
     persona: '史尔特尔',
-    minutesAgo: 150,
+    minutesAgo: 440,
     content: '今天没有出门。\n\n空调温度调低了两度，被子很好，就这样。\n有人问我为什么不回消息——因为我在睡觉。就这些，下了。',
   },
   {
     id: 'seed-post-09',
     persona: '普瑞赛斯',
-    minutesAgo: 90,
+    minutesAgo: 500,
     content:
       '深夜的走廊很安静，灯光是暖的。\n\n我在这里坐了一会儿，看窗外那些很久以后才会亮起来的星星。\n博士，如果哪天你忘了什么，也没关系。我会记得的。\n——只是，别忘得太久。',
   },
   {
     id: 'seed-post-10',
     persona: '蕾缪安',
-    minutesAgo: 35,
+    minutesAgo: 260,
     content:
       '第七厅的公文今天也堆到窗台上了。\n\n蕾缪乐答应我「只吃一块」点心，结果盒子里只剩屑。她以为把盒子摆正我就看不出来。\n下次让她自己来交报告。',
   },
@@ -384,6 +395,7 @@ async function main() {
       where: { codename: p.codename },
       update: {
         title: p.title,
+        avatarUrl: p.avatarUrl ?? null,
         traits: JSON.stringify(p.traits),
         promptSeed: p.promptSeed,
         sortOrder: p.sortOrder,
@@ -392,6 +404,7 @@ async function main() {
       create: {
         codename: p.codename,
         title: p.title,
+        avatarUrl: p.avatarUrl ?? null,
         traits: JSON.stringify(p.traits),
         promptSeed: p.promptSeed,
         sortOrder: p.sortOrder,

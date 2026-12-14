@@ -15,6 +15,27 @@ const URL_MAX = 500
 /** 公开可见的唯一状态 */
 const PUBLISHED = 'published'
 
+/**
+ * 旧库的 persona.avatarUrl 可能还是空值（频道首版种子没有写头像）。
+ * 这些静态头像随前端发布，按代号兜底后无需为了换头像强制重跑种子；
+ * 后台以后给 persona 写入 avatarUrl 时，数据库值优先。
+ */
+const PERSONA_AVATAR_FALLBACKS: Record<string, string> = {
+  阿米娅: '/channel/avatars/char_002_amiya.png',
+  能天使: '/channel/avatars/char_103_angel.png',
+  凯尔希: '/channel/avatars/char_003_kalts.png',
+  斯卡蒂: '/channel/avatars/char_263_skadi.png',
+  W: '/channel/avatars/char_113_cqbw.png',
+  德克萨斯: '/channel/avatars/char_102_texas.png',
+  银灰: '/channel/avatars/char_172_svrash.png',
+  史尔特尔: '/channel/avatars/char_350_surtr.png',
+  塞壬唱片bot: '/channel/siren-mark.svg',
+}
+
+function resolvePersonaAvatar(codename: string, avatarUrl: string | null): string | null {
+  return avatarUrl ?? PERSONA_AVATAR_FALLBACKS[codename] ?? null
+}
+
 const POST_INCLUDE = {
   persona: { select: { id: true, codename: true, title: true, avatarUrl: true } },
   author: { select: { id: true, username: true, avatarUrl: true } },
@@ -69,7 +90,7 @@ export class ChannelService {
             id: row.persona.id,
             codename: row.persona.codename,
             title: row.persona.title,
-            avatarUrl: row.persona.avatarUrl,
+            avatarUrl: resolvePersonaAvatar(row.persona.codename, row.persona.avatarUrl),
           }
         : null,
       author: {
@@ -188,7 +209,10 @@ export class ChannelService {
       orderBy: [{ sortOrder: 'asc' }, { codename: 'asc' }],
       select: { id: true, codename: true, title: true, avatarUrl: true, sortOrder: true },
     })
-    return rows
+    return rows.map((row) => ({
+      ...row,
+      avatarUrl: resolvePersonaAvatar(row.codename, row.avatarUrl),
+    }))
   }
 
   async listTracks() {
